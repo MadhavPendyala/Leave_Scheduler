@@ -4,7 +4,6 @@ An intranet web application that automates leave applications and approvals.
 Employees apply for leave, their superior approves or rejects it, everyone involved
 gets an e-mail at each step, and leave days are credited automatically every month.
 
-**GitHub:** [MadhavPendyala/Leave_Scheduler](https://github.com/MadhavPendyala/Leave_Scheduler)
 
 **Stack:** Java 25, Spring Boot 3.5, Spring MVC + Thymeleaf, Spring Security,
 Spring Data JPA (Hibernate), MySQL (H2 in-memory for quick runs and tests), JavaMail.
@@ -18,8 +17,6 @@ Spring Data JPA (Hibernate), MySQL (H2 in-memory for quick runs and tests), Java
 ```bash
 ./mvnw spring-boot:run      # Windows: mvnw.cmd spring-boot:run
 ```
-
-Open <http://localhost:8080>. Data is lost when you stop the app.
 
 ### Option B: with MySQL (the real setup)
 
