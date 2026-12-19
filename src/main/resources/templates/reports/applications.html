@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Reports')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main>
+    <h1>Leave report</h1>
+    <p><b>Applications</b> · <a th:href="@{/reports/summary}">Yearly summary</a></p>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <form class="card filters" th:action="@{/reports}" method="get">
+        <div><label>From</label><input type="date" name="from" th:value="${from}"></div>
+        <div><label>To</label><input type="date" name="to" th:value="${to}"></div>
+        <div><label>Status</label>
+            <select name="status">
+                <option value="">All</option>
+                <option th:each="s : ${statuses}" th:value="${s}" th:text="${s}" th:selected="${s == status}"></option>
+            </select>
+        </div>
+        <div><button type="submit">Show</button></div>
+        <div><a class="btn" th:href="@{/reports/csv(from=${from}, to=${to}, status=${status})}">Download CSV</a></div>
+    </form>
+    <p class="muted" th:text="${#lists.size(rows)} + ' application(s) overlapping ' + ${#temporals.format(from, 'dd MMM yyyy')} + ' – ' + ${#temporals.format(to, 'dd MMM yyyy')}"></p>
+    <table>
+        <tr><th>Employee</th><th>Department</th><th>Type</th><th>From</th><th>To</th><th class="num">Days</th><th>Status</th><th>Decided by</th></tr>
+        <tr th:each="a : ${rows}">
+            <td><a th:href="@{/leave/{id}(id=${a.id})}" th:text="${a.applicant.fullName}"></a></td>
+            <td th:text="${a.applicant.department}"></td>
+            <td th:text="${a.leaveType.name}"></td>
+            <td th:text="${#temporals.format(a.fromDate, 'dd MMM yyyy')}"></td>
+            <td th:text="${#temporals.format(a.toDate, 'dd MMM yyyy')}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(a.days, 1, 1)}"></td>
+            <td><span th:replace="~{fragments/layout :: status(${a.status.name()})}"></span></td>
+            <td th:text="${a.decidedBy != null ? a.decidedBy.fullName : ''}"></td>
+        </tr>
+    </table>
+</main>
+</body>
+</html>

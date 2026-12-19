@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Leave policy')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main>
+    <h1>Leave policy</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <p>On the 1st of every month each active user is credited the <b>monthly credit</b> of every active leave type,
+        up to the <b>maximum balance</b>. A month is never credited twice.</p>
+    <table>
+        <tr><th>Name</th><th>Monthly credit</th><th>Maximum balance</th><th>Active</th><th></th></tr>
+        <tr th:each="t : ${types}">
+            <td><input name="name" th:form="'lt-' + ${t.id}" th:value="${t.name}" required></td>
+            <td><input type="number" name="monthlyCredit" th:form="'lt-' + ${t.id}" step="0.25" min="0" th:value="${t.monthlyCredit}" required></td>
+            <td><input type="number" name="maxBalance" th:form="'lt-' + ${t.id}" step="0.5" min="0" th:value="${t.maxBalance}" required></td>
+            <td><input type="checkbox" name="active" value="true" th:form="'lt-' + ${t.id}" th:checked="${t.active}"></td>
+            <td>
+                <form th:id="'lt-' + ${t.id}" th:action="@{/admin/leave-types}" method="post">
+                    <input type="hidden" name="id" th:value="${t.id}">
+                    <button type="submit" class="secondary">Save</button>
+                </form>
+            </td>
+        </tr>
+        <tr>
+            <td><input name="name" form="lt-new" placeholder="New type, e.g. Maternity" required></td>
+            <td><input type="number" name="monthlyCredit" form="lt-new" step="0.25" min="0" value="1" required></td>
+            <td><input type="number" name="maxBalance" form="lt-new" step="0.5" min="0" value="12" required></td>
+            <td><input type="checkbox" name="active" form="lt-new" value="true" checked></td>
+            <td><form id="lt-new" th:action="@{/admin/leave-types}" method="post"><button type="submit">Add</button></form></td>
+        </tr>
+    </table>
+
+    <div class="card" style="margin-top:18px">
+        <h2 style="margin-top:0">Run this month's credit now</h2>
+        <p class="muted">The job runs by itself on the 1st of each month and when the server starts.
+            Running it again is safe: users already credited for this month are skipped.</p>
+        <form th:action="@{/admin/credit-now}" method="post"><button type="submit">Credit now</button></form>
+    </div>
+</main>
+</body>
+</html>

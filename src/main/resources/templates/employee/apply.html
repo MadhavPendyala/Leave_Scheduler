@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Apply for leave')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main>
+    <h1>Apply for leave</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="card">
+        <form class="stack" th:action="@{/leave/apply}" th:object="${req}" method="post">
+            <label>Leave type</label>
+            <select th:field="*{leaveTypeId}" required>
+                <option value="">Choose...</option>
+                <option th:each="t : ${types}" th:value="${t.id}" th:text="${t.name}"></option>
+            </select>
+            <div class="field-error" th:errors="*{leaveTypeId}"></div>
+
+            <div class="row">
+                <div>
+                    <label>From</label>
+                    <input type="date" th:field="*{fromDate}" required>
+                    <div class="field-error" th:errors="*{fromDate}"></div>
+                </div>
+                <div>
+                    <label>To</label>
+                    <input type="date" th:field="*{toDate}" required>
+                    <div class="field-error" th:errors="*{toDate}"></div>
+                </div>
+            </div>
+            <p class="muted">Weekends and public holidays inside the range are not counted.</p>
+
+            <label>Reason</label>
+            <textarea th:field="*{reason}" required maxlength="500"></textarea>
+            <div class="field-error" th:errors="*{reason}"></div>
+
+            <label>Contact address while on leave</label>
+            <textarea th:field="*{contactAddress}" maxlength="300"></textarea>
+
+            <label>Superior's e-mail</label>
+            <input type="email" th:field="*{superiorEmail}" required>
+            <div class="field-error" th:errors="*{superiorEmail}"></div>
+
+            <div class="actions">
+                <button type="submit">Submit application</button>
+                <a th:href="@{/}">Cancel</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

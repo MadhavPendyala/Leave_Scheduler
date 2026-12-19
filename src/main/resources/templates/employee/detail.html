@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Leave application')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main>
+    <h1>Leave application #<span th:text="${a.id}"></span></h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="card">
+        <table>
+            <tr><th>Employee</th><td th:text="${a.applicant.fullName + ' (' + a.applicant.email + ')'}"></td></tr>
+            <tr><th>Type</th><td th:text="${a.leaveType.name}"></td></tr>
+            <tr><th>Dates</th><td th:text="${#temporals.format(a.fromDate, 'EEE dd MMM yyyy') + ' to ' + #temporals.format(a.toDate, 'EEE dd MMM yyyy')}"></td></tr>
+            <tr><th>Working days</th><td th:text="${#numbers.formatDecimal(a.days, 1, 1)}"></td></tr>
+            <tr><th>Reason</th><td th:text="${a.reason}"></td></tr>
+            <tr><th>Contact address</th><td th:text="${a.contactAddress}"></td></tr>
+            <tr><th>Superior's e-mail</th><td th:text="${a.superiorEmail}"></td></tr>
+            <tr><th>Applied at</th><td th:text="${#temporals.format(a.appliedAt, 'dd MMM yyyy HH:mm')}"></td></tr>
+            <tr><th>Status</th><td><span th:replace="~{fragments/layout :: status(${a.status.name()})}"></span></td></tr>
+            <tr th:if="${a.decidedAt}"><th>Decided</th>
+                <td th:text="${#temporals.format(a.decidedAt, 'dd MMM yyyy HH:mm') + (a.decidedBy != null ? ' by ' + a.decidedBy.fullName : '')}"></td></tr>
+            <tr th:if="${a.decisionComment}"><th>Comment</th><td th:text="${a.decisionComment}"></td></tr>
+        </table>
+
+        <div class="actions" th:if="${a.status.name() == 'PENDING'}">
+            <form th:if="${mine}" th:action="@{/leave/{id}/withdraw(id=${a.id})}" method="post" class="inline">
+                <button type="submit" class="secondary">Withdraw</button>
+            </form>
+        </div>
+        <form th:if="${canDecide and a.status.name() == 'PENDING'}" method="post" class="stack">
+            <label>Comment (required when rejecting)</label>
+            <input name="comment" maxlength="500">
+            <div class="actions">
+                <button type="submit" class="success" th:formaction="@{/approvals/{id}/approve(id=${a.id})}">Approve</button>
+                <button type="submit" class="danger" th:formaction="@{/approvals/{id}/reject(id=${a.id})}">Reject</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

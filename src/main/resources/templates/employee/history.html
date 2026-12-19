@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('My leave')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main>
+    <h1>My leave history</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <table>
+        <tr><th>Applied</th><th>Type</th><th>From</th><th>To</th><th class="num">Days</th><th>Status</th><th>Decided by</th><th></th></tr>
+        <tr th:each="a : ${applications}">
+            <td th:text="${#temporals.format(a.appliedAt, 'dd MMM yyyy')}"></td>
+            <td><a th:href="@{/leave/{id}(id=${a.id})}" th:text="${a.leaveType.name}"></a></td>
+            <td th:text="${#temporals.format(a.fromDate, 'dd MMM yyyy')}"></td>
+            <td th:text="${#temporals.format(a.toDate, 'dd MMM yyyy')}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(a.days, 1, 1)}"></td>
+            <td><span th:replace="~{fragments/layout :: status(${a.status.name()})}"></span></td>
+            <td th:text="${a.decidedBy != null ? a.decidedBy.fullName : (a.status.name() == 'APPROVED' ? 'System' : '')}"></td>
+            <td>
+                <form th:if="${a.status.name() == 'PENDING'}" th:action="@{/leave/{id}/withdraw(id=${a.id})}" method="post" class="inline"
+                      onsubmit="return confirm('Withdraw this application?')">
+                    <button type="submit" class="secondary">Withdraw</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(applications)}"><td colspan="8" class="muted">No applications yet.</td></tr>
+    </table>
+</main>
+</body>
+</html>

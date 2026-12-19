@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:replace="~{fragments/layout :: head('Holidays')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main>
+    <h1>Public holidays <span th:text="${year}"></span></h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <p>
+        <a th:href="@{/holidays(year=${year - 1})}">← <span th:text="${year - 1}"></span></a> ·
+        <a th:href="@{/holidays(year=${year + 1})}"><span th:text="${year + 1}"></span> →</a>
+    </p>
+    <table>
+        <tr><th>Date</th><th>Day</th><th>Holiday</th><th sec:authorize="hasRole('ADMIN')"></th></tr>
+        <tr th:each="h : ${holidays}">
+            <td th:text="${#temporals.format(h.date, 'dd MMM yyyy')}"></td>
+            <td th:text="${#temporals.format(h.date, 'EEEE')}"></td>
+            <td th:text="${h.name}"></td>
+            <td sec:authorize="hasRole('ADMIN')">
+                <form th:action="@{/admin/holidays/{id}/delete(id=${h.id})}" method="post" class="inline">
+                    <input type="hidden" name="year" th:value="${year}">
+                    <button type="submit" class="secondary">Remove</button>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(holidays)}"><td colspan="4" class="muted">No holidays entered for this year.</td></tr>
+    </table>
+
+    <div class="card" sec:authorize="hasRole('ADMIN')" style="margin-top:18px">
+        <h2 style="margin-top:0">Add a holiday</h2>
+        <form th:action="@{/admin/holidays}" method="post" class="filters">
+            <div><label>Date</label><input type="date" name="date" required></div>
+            <div style="flex:1"><label>Name</label><input name="name" required maxlength="100"></div>
+            <div><button type="submit">Add</button></div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

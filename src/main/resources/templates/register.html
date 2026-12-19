@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Register')}"></head>
+<body>
+<main class="auth">
+    <h1>Create an account</h1>
+    <div class="card">
+        <div th:replace="~{fragments/layout :: alerts}"></div>
+        <form class="stack" th:action="@{/register}" th:object="${form}" method="post">
+            <label>Full name</label>
+            <input th:field="*{fullName}" required>
+            <div class="field-error" th:errors="*{fullName}"></div>
+
+            <label>E-mail</label>
+            <input th:field="*{email}" type="email" required>
+            <div class="field-error" th:errors="*{email}"></div>
+
+            <label>Department</label>
+            <input th:field="*{department}">
+
+            <label>Your superior (approves your leave)</label>
+            <select th:field="*{managerId}">
+                <option value="">I don't know yet</option>
+                <option th:each="m : ${approvers}" th:value="${m.id}" th:text="${m.fullName + ' (' + m.email + ')'}"></option>
+            </select>
+
+            <label>Password</label>
+            <input th:field="*{password}" type="password" required>
+            <div class="field-error" th:errors="*{password}"></div>
+
+            <label>Repeat password</label>
+            <input th:field="*{confirmPassword}" type="password" required>
+            <div class="field-error" th:errors="*{confirmPassword}"></div>
+
+            <div class="actions">
+                <button type="submit">Register</button>
+                <a th:href="@{/login}">I already have an account</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

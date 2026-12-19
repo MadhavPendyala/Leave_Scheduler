@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <h1 th:text="'Hello, ' + ${me.fullName}">Hello</h1>
+    <p class="muted">
+        <span th:text="${me.role}"></span>
+        <span th:if="${me.department}" th:text="' · ' + ${me.department}"></span>
+        <span th:if="${me.manager}" th:text="' · Superior: ' + ${me.manager.fullName}"></span>
+    </p>
+
+    <h2>Leave balance</h2>
+    <div class="grid">
+        <div class="stat" th:each="e : ${balances}">
+            <div class="n" th:text="${#numbers.formatDecimal(e.value, 1, 1)}">0</div>
+            <div class="l">
+                <b th:text="${e.key.leaveType.name}">Casual</b> days available
+                <br><span th:text="'Balance ' + ${#numbers.formatDecimal(e.key.balance, 1, 1)} + ', max ' + ${#numbers.formatDecimal(e.key.leaveType.maxBalance, 1, 0)}"></span>
+            </div>
+        </div>
+    </div>
+    <p class="muted">"Available" is your balance minus days in applications still waiting for approval.
+        Leave is credited automatically on the 1st of each month.</p>
+
+    <div class="grid" th:if="${pendingCount != null}" style="margin-top:14px">
+        <a class="stat" th:href="@{/approvals}">
+            <div class="n" th:text="${pendingCount}">0</div>
+            <div class="l">applications waiting for your approval</div>
+        </a>
+        <div class="stat">
+            <div class="n" th:text="${#lists.size(onLeave)}">0</div>
+            <div class="l">people on leave today
+                <span th:each="a, it : ${onLeave}"><br th:if="${it.first}"><span th:text="${a.applicant.fullName}"></span><span th:unless="${it.last}">, </span></span>
+            </div>
+        </div>
+    </div>
+
+    <h2>Recent applications <a class="muted" th:href="@{/leave/history}">(all)</a></h2>
+    <table>
+        <tr><th>Type</th><th>From</th><th>To</th><th class="num">Days</th><th>Status</th></tr>
+        <tr th:each="a : ${recent}">
+            <td><a th:href="@{/leave/{id}(id=${a.id})}" th:text="${a.leaveType.name}"></a></td>
+            <td th:text="${#temporals.format(a.fromDate, 'dd MMM yyyy')}"></td>
+            <td th:text="${#temporals.format(a.toDate, 'dd MMM yyyy')}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(a.days, 1, 1)}"></td>
+            <td><span th:replace="~{fragments/layout :: status(${a.status.name()})}"></span></td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(recent)}"><td colspan="5" class="muted">No applications yet. <a th:href="@{/leave/apply}">Apply for leave</a>.</td></tr>
+    </table>
+
+    <h2>Upcoming holidays <a class="muted" th:href="@{/holidays}">(calendar)</a></h2>
+    <table>
+        <tr th:each="h : ${holidays}">
+            <td th:text="${#temporals.format(h.date, 'EEE, dd MMM yyyy')}"></td>
+            <td th:text="${h.name}"></td>
+        </tr>
+    </table>
+</main>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Users')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main>
+    <h1>Users</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <p><a class="btn" th:href="@{/admin/users/new}">Add user</a></p>
+    <table>
+        <tr><th>Name</th><th>E-mail</th><th>Role</th><th>Department</th><th>Superior</th><th>Active</th></tr>
+        <tr th:each="u : ${users}">
+            <td><a th:href="@{/admin/users/{id}(id=${u.id})}" th:text="${u.fullName}"></a></td>
+            <td th:text="${u.email}"></td>
+            <td th:text="${u.role}"></td>
+            <td th:text="${u.department}"></td>
+            <td th:text="${u.manager != null ? u.manager.fullName : ''}"></td>
+            <td th:text="${u.active ? 'Yes' : 'No'}"></td>
+        </tr>
+    </table>
+</main>
+</body>
+</html>

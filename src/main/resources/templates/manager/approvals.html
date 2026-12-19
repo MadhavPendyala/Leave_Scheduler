@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Approvals')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main>
+    <h1>Leave approvals</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+
+    <h2>Waiting for you (<span th:text="${#lists.size(pending)}"></span>)</h2>
+    <table>
+        <tr><th>Employee</th><th>Type</th><th>Dates</th><th class="num">Days</th><th>Reason</th><th>Decision</th></tr>
+        <tr th:each="a : ${pending}">
+            <td><a th:href="@{/leave/{id}(id=${a.id})}" th:text="${a.applicant.fullName}"></a>
+                <div class="muted" th:text="'applied ' + ${#temporals.format(a.appliedAt, 'dd MMM HH:mm')}"></div></td>
+            <td th:text="${a.leaveType.name}"></td>
+            <td th:text="${#temporals.format(a.fromDate, 'dd MMM') + ' – ' + #temporals.format(a.toDate, 'dd MMM yyyy')}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(a.days, 1, 1)}"></td>
+            <td th:text="${a.reason}"></td>
+            <td>
+                <form method="post">
+                    <input name="comment" placeholder="Comment (required to reject)" maxlength="500">
+                    <div class="actions" style="margin-top:6px">
+                        <button type="submit" class="success" th:formaction="@{/approvals/{id}/approve(id=${a.id})}">Approve</button>
+                        <button type="submit" class="danger" th:formaction="@{/approvals/{id}/reject(id=${a.id})}">Reject</button>
+                    </div>
+                </form>
+            </td>
+        </tr>
+        <tr th:if="${#lists.isEmpty(pending)}"><td colspan="6" class="muted">Nothing waiting. 🎉</td></tr>
+    </table>
+
+    <h2>Team history</h2>
+    <table>
+        <tr><th>Employee</th><th>Type</th><th>Dates</th><th class="num">Days</th><th>Status</th><th>Decided by</th></tr>
+        <tr th:each="a : ${team}">
+            <td><a th:href="@{/leave/{id}(id=${a.id})}" th:text="${a.applicant.fullName}"></a></td>
+            <td th:text="${a.leaveType.name}"></td>
+            <td th:text="${#temporals.format(a.fromDate, 'dd MMM') + ' – ' + #temporals.format(a.toDate, 'dd MMM yyyy')}"></td>
+            <td class="num" th:text="${#numbers.formatDecimal(a.days, 1, 1)}"></td>
+            <td><span th:replace="~{fragments/layout :: status(${a.status.name()})}"></span></td>
+            <td th:text="${a.decidedBy != null ? a.decidedBy.fullName : ''}"></td>
+        </tr>
+    </table>
+</main>
+</body>
+</html>

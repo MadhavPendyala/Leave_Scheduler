@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Edit user')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main>
+    <h1 th:text="${form.id == null ? 'Add user' : 'Edit ' + form.fullName}">User</h1>
+    <p><a th:href="@{/admin/users}">← All users</a></p>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="card">
+        <form class="stack" th:action="@{/admin/users}" th:object="${form}" method="post">
+            <input type="hidden" th:field="*{id}">
+            <div class="row">
+                <div><label>Full name</label><input th:field="*{fullName}" required>
+                    <div class="field-error" th:errors="*{fullName}"></div></div>
+                <div><label>E-mail</label><input type="email" th:field="*{email}" required>
+                    <div class="field-error" th:errors="*{email}"></div></div>
+            </div>
+            <div class="row">
+                <div><label>Department</label><input th:field="*{department}"></div>
+                <div><label>Role</label>
+                    <select th:field="*{role}">
+                        <option th:each="r : ${roles}" th:value="${r}" th:text="${r}"></option>
+                    </select></div>
+            </div>
+            <div class="row">
+                <div><label>Superior (approves leave)</label>
+                    <select th:field="*{managerId}">
+                        <option value="">None</option>
+                        <option th:each="m : ${approvers}" th:value="${m.id}" th:text="${m.fullName}"></option>
+                    </select></div>
+                <div><label th:text="${form.id == null ? 'Password' : 'New password (leave blank to keep)'}">Password</label>
+                    <input type="password" th:field="*{password}" autocomplete="new-password"></div>
+            </div>
+            <label><input type="checkbox" th:field="*{active}"> Active (can log in, receives monthly credit)</label>
+            <div class="actions"><button type="submit">Save</button></div>
+        </form>
+    </div>
+
+    <div class="card" th:if="${form.id != null}">
+        <h2 style="margin-top:0">Leave balances</h2>
+        <p class="muted">Correct a balance by hand, e.g. to enter an opening balance for an existing employee.</p>
+        <table>
+            <tr><th>Type</th><th>Balance</th></tr>
+            <tr th:each="b : ${balances}">
+                <td th:text="${b.leaveType.name}"></td>
+                <td>
+                    <form th:action="@{/admin/users/{id}/balance(id=${form.id})}" method="post" class="filters">
+                        <input type="hidden" name="leaveTypeId" th:value="${b.leaveType.id}">
+                        <div><input type="number" name="balance" step="0.5" min="0" th:value="${b.balance}"></div>
+                        <div><button type="submit" class="secondary">Update</button></div>
+                    </form>
+                </td>
+            </tr>
+        </table>
+    </div>
+</main>
+</body>
+</html>

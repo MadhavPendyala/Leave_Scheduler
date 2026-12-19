@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Profile')}"></head>
+<body>
+<header th:replace="~{fragments/layout :: nav}"></header>
+<main>
+    <h1>My profile</h1>
+    <div th:replace="~{fragments/layout :: alerts}"></div>
+    <div class="card">
+        <table>
+            <tr><th>Name</th><td th:text="${me.fullName}"></td></tr>
+            <tr><th>E-mail</th><td th:text="${me.email}"></td></tr>
+            <tr><th>Role</th><td th:text="${me.role}"></td></tr>
+            <tr><th>Department</th><td th:text="${me.department}"></td></tr>
+            <tr><th>Superior</th><td th:text="${me.manager != null ? me.manager.fullName + ' (' + me.manager.email + ')' : 'Not set: ask the administrator'}"></td></tr>
+        </table>
+    </div>
+    <div class="card">
+        <h2 style="margin-top:0">Change password</h2>
+        <form class="stack" th:action="@{/profile/password}" method="post">
+            <label>Current password</label>
+            <input type="password" name="currentPassword" required>
+            <label>New password (at least 6 characters)</label>
+            <input type="password" name="newPassword" required minlength="6">
+            <label>Repeat new password</label>
+            <input type="password" name="confirmPassword" required minlength="6">
+            <div class="actions"><button type="submit">Change password</button></div>
+        </form>
+    </div>
+</main>
+</body>
+</html>
